@@ -73,6 +73,11 @@ Start it by hand, for `drawing-board` say:
 gh workflow run pin.yml -f plugin=drawing-board -f ref=v0.8.2
 ```
 
+A release of the mod (`tinkerbench-studio/tick-it-claude-mod`) cut in Tick-it starts this workflow for `tick-it`, so
+no person runs it. `.tick-it/config.json` lists the mod under `automations.accepts`, which lets the mod's automations
+start steps here; the rule that starts `pin.yml` is in the mod's repository (tinkerbench-studio/tick-it-claude-mod#TCK-107). Its run shows in
+this repository's Actions tab, under the `Pin a plugin` workflow.
+
 The workflow cannot check that the tag exists in a plugin's repository, which is private: a pin to a
 tag that was never pushed lands, and fails only when a project installs the plugin. Check the tag first.
 Its tests run with `node --test scripts/*.test.mjs` in `ci.yml` on every pull request, beside `claude plugin validate .`.

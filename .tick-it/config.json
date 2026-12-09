@@ -1,0 +1,6 @@
+{
+  "automations": {
+    "accepts": ["tinkerbench-studio/tick-it-claude-mod"],
+    "rules": []
+  }
+}
