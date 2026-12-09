@@ -49,3 +49,30 @@ A plugin whose source is small and used only through this marketplace can live h
 (`vibesec` does), with a relative `source` such as `"./plugins/vibesec"`. Otherwise add an entry to
 `.claude-plugin/marketplace.json` with a `git-subdir` source (its repository and the
 folder holding `.claude-plugin/plugin.json`), then run `claude plugin validate .`.
+
+## How a pin lands
+
+The `pin` workflow (`.github/workflows/pin.yml`) moves one entry's `ref` in
+`.claude-plugin/marketplace.json` to a release tag, opens a pull request titled `Pin <plugin> to <ref>`
+and merges it, so no person merges. It takes two inputs, which reach `scripts/pin.mjs` through the
+environment only:
+
+- `plugin`: the name of an entry whose source has a `ref` (`vibesec` has none).
+- `ref`: a release tag written exactly `v<major>.<minor>.<patch>`.
+
+It refuses, with a one-line reason and no change: a `plugin` that is not such an entry; a `ref` of any
+other form (`v0.50.44-pre.2` included); a `ref` lower than the entry's pin. A `ref` equal to the pin
+ends the run as a success that says it is already pinned, and opens no pull request. Otherwise it
+changes that `ref` and nothing else, runs `claude plugin validate .` (no pull request is opened if it
+fails), opens and merges the pull request, and succeeds only once the new `ref` is on `main`. If the merge
+is refused the run fails and the pull request stays open with the reason as a comment.
+
+Start it by hand, for `drawing-board` say:
+
+```bash
+gh workflow run pin.yml -f plugin=drawing-board -f ref=v0.8.2
+```
+
+The workflow cannot check that the tag exists in a plugin's repository, which is private: a pin to a
+tag that was never pushed lands, and fails only when a project installs the plugin. Check the tag first.
+Its tests run with `node --test scripts/` in `ci.yml` on every pull request, beside `claude plugin validate .`.

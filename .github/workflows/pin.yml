@@ -1,0 +1,73 @@
+name: Pin a plugin
+
+# Pins a marketplace entry to a release tag and lands the pin on main without a person merging.
+# The inputs reach scripts/pin.mjs through the environment only (README, "How a pin lands").
+on:
+  workflow_dispatch:
+    inputs:
+      plugin:
+        description: Name of a marketplace entry whose source has a ref, such as drawing-board
+        required: true
+        type: string
+      ref:
+        description: Release tag v<major>.<minor>.<patch>, not lower than the current pin
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency: pin-marketplace
+
+jobs:
+  pin:
+    runs-on: ubuntu-latest
+    env:
+      PLUGIN: ${{ inputs.plugin }}
+      REF: ${{ inputs.ref }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Edit the pin
+        id: plan
+        run: echo "result=$(node scripts/pin.mjs plan)" >> "$GITHUB_OUTPUT"
+      - name: Already pinned
+        if: steps.plan.outputs.result == 'already-pinned'
+        run: echo "$PLUGIN is already pinned to $REF; no pull request opened."
+      - name: Validate
+        if: steps.plan.outputs.result == 'changed'
+        run: |
+          npm install --global @anthropic-ai/claude-code
+          claude plugin validate .
+      - name: Open the pull request
+        if: steps.plan.outputs.result == 'changed'
+        id: pr
+        run: |
+          branch="pin/$PLUGIN-$REF"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git commit -am "Pin $PLUGIN to $REF"
+          git push origin "$branch"
+          url=$(gh pr create --base main --head "$branch" --title "Pin $PLUGIN to $REF" --body "Pins $PLUGIN to $REF, opened by the pin workflow.")
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+      - name: Merge
+        if: steps.plan.outputs.result == 'changed'
+        env:
+          PR: ${{ steps.pr.outputs.url }}
+        run: |
+          if ! out=$(gh pr merge "$PR" --squash --delete-branch 2>&1); then
+            gh pr comment "$PR" --body "The pin was not merged: $out"
+            echo "::error::merge refused: $out"
+            exit 1
+          fi
+      - name: Check the pin is on main
+        if: steps.plan.outputs.result == 'changed'
+        run: |
+          git fetch origin main
+          git show origin/main:.claude-plugin/marketplace.json > "$RUNNER_TEMP/main.json"
+          MARKETPLACE_FILE="$RUNNER_TEMP/main.json" node scripts/pin.mjs verify
