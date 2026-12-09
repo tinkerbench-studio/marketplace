@@ -75,4 +75,4 @@ gh workflow run pin.yml -f plugin=drawing-board -f ref=v0.8.2
 
 The workflow cannot check that the tag exists in a plugin's repository, which is private: a pin to a
 tag that was never pushed lands, and fails only when a project installs the plugin. Check the tag first.
-Its tests run with `node --test scripts/` in `ci.yml` on every pull request, beside `claude plugin validate .`.
+Its tests run with `node --test scripts/*.test.mjs` in `ci.yml` on every pull request, beside `claude plugin validate .`.
