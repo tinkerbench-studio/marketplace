@@ -6,7 +6,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const script = new URL('./pin.mjs', import.meta.url).pathname;
-const original = readFileSync(new URL('../.claude-plugin/marketplace.json', import.meta.url), 'utf8');
+// The tests start from the real file's shape with fixed refs, so a pin that lands on main does not change what they assert.
+const original = readFileSync(new URL('../.claude-plugin/marketplace.json', import.meta.url), 'utf8')
+  .replace(/("repo": "tinkerbench-studio\/tick-it-claude-mod", "ref": ")[^"]+"/, '$1v0.50.45"')
+  .replace(/("path": "plugin", "ref": ")[^"]+"/, '$1v0.8.1"');
+assert.ok(original.includes('"ref": "v0.50.45"') && original.includes('"ref": "v0.8.1"'), 'the fixture could not set the refs');
 
 function run(plugin, ref, mode = 'plan') {
   const file = join(mkdtempSync(join(tmpdir(), 'pin-')), 'marketplace.json');
