@@ -41,6 +41,7 @@ jobs:
       - name: Validate
         if: steps.plan.outputs.result == 'changed'
         run: |
+          node --test scripts/*.test.mjs
           npm install --global @anthropic-ai/claude-code
           claude plugin validate .
       - name: Open the pull request
@@ -51,7 +52,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "$branch"
-          git commit -am "Pin $PLUGIN to $REF"
+          # GitHub holds a run on a pull request opened with GITHUB_TOKEN for approval, and the merge below
+          # would end it as a failure with no jobs, so none is started: the checks are in "Validate".
+          git commit -am "Pin $PLUGIN to $REF" -m "[skip ci]"
           git push origin "$branch"
           url=$(gh pr create --base main --head "$branch" --title "Pin $PLUGIN to $REF" --body "Pins $PLUGIN to $REF, opened by the pin workflow.")
           echo "url=$url" >> "$GITHUB_OUTPUT"

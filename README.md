@@ -54,7 +54,10 @@ folder holding `.claude-plugin/plugin.json`), then run `claude plugin validate .
 
 The `pin` workflow (`.github/workflows/pin.yml`) moves one entry's `ref` in
 `.claude-plugin/marketplace.json` to a release tag, opens a pull request titled `Pin <plugin> to <ref>`
-and merges it, so no person merges. It takes two inputs, which reach `scripts/pin.mjs` through the
+and merges it, so no person merges. No `CI` run starts on that pull request: its commit message says
+`[skip ci]`, because GitHub holds a run on a pull request opened with `GITHUB_TOKEN` until a person approves it,
+and the immediate merge would end it as a failure with no jobs. The workflow runs the checks of `ci.yml` itself
+before it opens the pull request. It takes two inputs, which reach `scripts/pin.mjs` through the
 environment only:
 
 - `plugin`: the name of an entry whose source has a `ref` (`vibesec` has none).
@@ -63,8 +66,8 @@ environment only:
 It refuses, with a one-line reason and no change: a `plugin` that is not such an entry; a `ref` of any
 other form (`v0.50.44-pre.2` included); a `ref` lower than the entry's pin. A `ref` equal to the pin
 ends the run as a success that says it is already pinned, and opens no pull request. Otherwise it
-changes that `ref` and nothing else, runs `claude plugin validate .` (no pull request is opened if it
-fails), opens and merges the pull request, and succeeds only once the new `ref` is on `main`. If the merge
+changes that `ref` and nothing else, runs `node --test scripts/*.test.mjs` and `claude plugin validate .` (no pull
+request is opened if either fails), opens and merges the pull request, and succeeds only once the new `ref` is on `main`. If the merge
 is refused the run fails and the pull request stays open with the reason as a comment.
 
 Start it by hand, for `drawing-board` say:
@@ -81,4 +84,5 @@ this repository's Actions tab, under the `Pin a plugin` workflow.
 
 The workflow cannot check that the tag exists in a plugin's repository, which is private: a pin to a
 tag that was never pushed lands, and fails only when a project installs the plugin. Check the tag first.
-Its tests run with `node --test scripts/*.test.mjs` in `ci.yml` on every pull request, beside `claude plugin validate .`.
+Its tests run with `node --test scripts/*.test.mjs`, beside `claude plugin validate .`, in `ci.yml` on a pull request
+and in `pin.yml` before it opens one.

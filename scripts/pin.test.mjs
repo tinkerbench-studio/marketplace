@@ -63,3 +63,20 @@ test('verify succeeds only when the file holds the ref', () => {
   assert.equal(r.status, 1);
   assert.match(r.stderr, /not the pin of tick-it on main/);
 });
+
+const workflow = (name) => readFileSync(new URL(`../.github/workflows/${name}`, import.meta.url), 'utf8');
+
+// A run on the pin pull request would be held for approval and end as a failure with no jobs (TCK-10).
+test('the pin commit tells GitHub to start no run on its pull request', () => {
+  const commits = workflow('pin.yml').match(/^\s*git commit .*$/gm);
+  assert.deepEqual(commits.map((l) => l.trim()), ['git commit -am "Pin $PLUGIN to $REF" -m "[skip ci]"']);
+});
+
+test('pin.yml runs every check of ci.yml before it opens the pull request', () => {
+  const [before, after] = workflow('pin.yml').split('- name: Open the pull request');
+  assert.ok(after, 'pin.yml has no step that opens the pull request');
+  for (const check of ['node --test scripts/*.test.mjs', 'claude plugin validate .']) {
+    assert.ok(workflow('ci.yml').includes(check), `ci.yml no longer runs ${check}`);
+    assert.ok(before.includes(check), `pin.yml does not run ${check}`);
+  }
+});
