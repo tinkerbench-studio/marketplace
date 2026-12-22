@@ -82,6 +82,11 @@ under `automations.accepts`, which lets the mod's automations make tickets here;
 (`.tick-it/config.json`, `Ticket to pin in the marketplace`). The ticket step is Tick-it's (`docs/automations-contract.md` in tinkerbench-studio/tick-it). The workflow's run shows in
 this repository's Actions tab, under the `Pin a plugin` workflow.
 
+A release of drawing-board (`tinkerbench-studio/drawing-board`) makes a Ready ticket here too, "Pin drawing-board to <tag>", whose
+work is to run the workflow with `plugin` `drawing-board` and `ref` the tag. `.tick-it/config.json` lists drawing-board under
+`automations.accepts` as well; the rule that makes the ticket belongs to drawing-board's repository and is added by
+tinkerbench-studio/drawing-board#TCK-20.
+
 The workflow cannot check that the tag exists in a plugin's repository, which is private: a pin to a
 tag that was never pushed lands, and fails only when a project installs the plugin. Check the tag first.
 Its tests run with `node --test scripts/*.test.mjs`, beside `claude plugin validate .`, in `ci.yml` on a pull request

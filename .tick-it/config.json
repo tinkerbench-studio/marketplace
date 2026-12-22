@@ -1,6 +1,6 @@
 {
   "automations": {
-    "accepts": ["tinkerbench-studio/tick-it-claude-mod"],
+    "accepts": ["tinkerbench-studio/tick-it-claude-mod", "tinkerbench-studio/drawing-board"],
     "rules": []
   }
 }
