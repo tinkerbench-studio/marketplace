@@ -3,8 +3,8 @@ name: acceptance
 base: acceptance
 ---
 
-- Files this repository expects to change together, which are not a finding: `scripts/pin.mjs`, `.github/workflows/pin.yml` or `.tick-it/config.json` with its test in `scripts/*.test.mjs` and the README section that describes it ("How a pin lands"); a plugin entry in `.claude-plugin/marketplace.json` with its row in the README's plugin table and the README's settings and setup-script examples.
-- A ticket to pin a plugin changes only that entry's `ref` in `.claude-plugin/marketplace.json`. It is normally landed by the `pin` workflow, not by a pull request a session writes.
+- Files this repository expects to change together, which are not a finding: `scripts/pin.mjs`, `.tick-it/config.json` with its test in `scripts/*.test.mjs` and the README section that describes it ("How a pin lands"); a plugin entry in `.claude-plugin/marketplace.json` with its row in the README's plugin table and the README's settings and setup-script examples.
+- A ticket to pin a plugin changes only that entry's `ref` in `.claude-plugin/marketplace.json`. It is normally landed by `scripts/pin.mjs`, not by a pull request a session writes.
 
 - Fetch the base branch (`origin/main`) before judging the diff. A defect another reviewer owns is raised once, by that reviewer.
 
